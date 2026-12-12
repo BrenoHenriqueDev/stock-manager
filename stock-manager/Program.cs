@@ -1,6 +1,7 @@
 ﻿using stock_manager;
 using System.Reflection.Emit;
 using System.Security.AccessControl;
+using System.Xml.Serialization;
 
 var listaProdutos = new List<Produto>();
 var listaProdutosSimulados = new List<Produto>();
@@ -92,6 +93,7 @@ do
                     listaProdutosSimulados.Clear();
                     Console.WriteLine("Nova simulação iniciada.");
                     simulacaoIniciada = true;
+                    produtosSimulados = false;
                 }
                 else
                 {
@@ -108,6 +110,7 @@ do
                 if (resposta == "S")
                 {
                     Console.WriteLine("Simulação Iniciada.");
+                    simulacaoIniciada = true;
                 }
 
                 else
@@ -116,24 +119,26 @@ do
                 }
             }
 
-            simulacaoIniciada = true;
 
             break;
 
         case 3:
             if (simulacaoIniciada)
             {
-                foreach (var produto in listaProdutos)
+                if (listaProdutosSimulados.Count() == 0)
                 {
-                    var produtoSimulado = new Produto
+                    foreach (var produto in listaProdutos)
                     {
-                        Id = produto.Id,
-                        Nome = produto.Nome,
-                        Preco = produto.Preco,
-                        QuantidadeEstoque = produto.QuantidadeEstoque,
-                    };
+                        var produtoSimulado = new Produto
+                        {
+                            Id = produto.Id,
+                            Nome = produto.Nome,
+                            Preco = produto.Preco,
+                            QuantidadeEstoque = produto.QuantidadeEstoque,
+                        };
 
-                    listaProdutosSimulados.Add(produtoSimulado);
+                        listaProdutosSimulados.Add(produtoSimulado);
+                    }
                 }
 
                 Console.WriteLine("\nProdutos Simulados");
@@ -154,12 +159,25 @@ do
 
                 Console.Write("\nSelecione o ID do produto que você deseja simular: ");
                 int codigoProd;
+
                 while (!int.TryParse(Console.ReadLine(), out codigoProd))
                 {
                     Console.WriteLine("O valor digitado é diferente do tipo inteiro.");
                 }
 
+                if (codigoProd <= 0 || codigoProd > listaProdutos.Count())
+                {
+                    Console.WriteLine("O ID digitado não existe.");
+                    break;
+                }
+
                 var objprod = listaProdutosSimulados.FirstOrDefault(c => c.Id == codigoProd);
+
+                if (objprod.QuantidadeEstoque <= 0)
+                {
+                    Console.WriteLine("Esse produto não está mais disponivel.");
+                    break;
+                }
 
                 Console.Write("Digite a quantidade que você deseja simular: ");
                 int qtdDigitada;
@@ -172,8 +190,8 @@ do
                 int qtdsubtraida = SubtracaoDosProdutos(qtdDigitada, listaProdutosSimulados, codigoProd);
                 Console.WriteLine("A quantidade do estoque ficaria igual à: " + qtdsubtraida);
                 produtosSimulados = true;
-            }
 
+            }
             else
             {
                 Console.WriteLine("A simulação não foi iniciada, para continuar a simulação vá para a opção 2 e digite S.");
@@ -185,24 +203,41 @@ do
 
             if (simulacaoIniciada && produtosSimulados)
             {
-            Console.WriteLine("Estoque Simulado: " +
-            "\n\n1-ID: " + listaProdutosSimulados[0].Id +
-            "\nNome: " + listaProdutosSimulados[0].Nome +
-            "\nPreco: " + listaProdutosSimulados[0].Preco +
-            "\nQuantidade: " + listaProdutosSimulados[0].QuantidadeEstoque +
-            "\n\n2-ID: " + listaProdutosSimulados[1].Id +
-            "\nNome: " + listaProdutosSimulados[1].Nome +
-            "\nPreco: " + listaProdutosSimulados[1].Preco +
-            "\nQuantidade: " + listaProdutosSimulados[1].QuantidadeEstoque +
-            "\n\n3-ID: " + listaProdutosSimulados[2].Id +
-            "\nNome: " + listaProdutosSimulados[2].Nome +
-            "\nPreco: " + listaProdutosSimulados[2].Preco +
-            "\nQuantidade: " + listaProdutosSimulados[2].QuantidadeEstoque);
+                Console.WriteLine("Estoque Simulado: " +
+                "\n\n1-ID: " + listaProdutosSimulados[0].Id +
+                "\nNome: " + listaProdutosSimulados[0].Nome +
+                "\nPreco: " + listaProdutosSimulados[0].Preco +
+                "\nQuantidade: " + listaProdutosSimulados[0].QuantidadeEstoque +
+                "\n\n2-ID: " + listaProdutosSimulados[1].Id +
+                "\nNome: " + listaProdutosSimulados[1].Nome +
+                "\nPreco: " + listaProdutosSimulados[1].Preco +
+                "\nQuantidade: " + listaProdutosSimulados[1].QuantidadeEstoque +
+                "\n\n3-ID: " + listaProdutosSimulados[2].Id +
+                "\nNome: " + listaProdutosSimulados[2].Nome +
+                "\nPreco: " + listaProdutosSimulados[2].Preco +
+                "\nQuantidade: " + listaProdutosSimulados[2].QuantidadeEstoque);
+            }
+
+            else if (simulacaoIniciada && produtosSimulados == false) 
+            {
+                Console.WriteLine("Estoque Simulado: " +
+                "\n\n1-ID: " + listaProdutos[0].Id +
+                "\nNome: " + listaProdutos[0].Nome +
+                "\nPreco: " + listaProdutos[0].Preco +
+                "\nQuantidade: " + listaProdutos[0].QuantidadeEstoque +
+                "\n\n2-ID: " + listaProdutos[1].Id +
+                "\nNome: " + listaProdutos[1].Nome +
+                "\nPreco: " + listaProdutos[1].Preco +
+                "\nQuantidade: " + listaProdutos[1].QuantidadeEstoque +
+                "\n\n3-ID: " + listaProdutos[2].Id +
+                "\nNome: " + listaProdutos[2].Nome +
+                "\nPreco: " + listaProdutos[2].Preco +
+                "\nQuantidade: " + listaProdutos[2].QuantidadeEstoque);
             }
 
             else
             {
-                Console.WriteLine("Não tem nenhuma simulação ativa, vá para a opção 2 para iniciar uma.");
+                Console.WriteLine("Não tem nenhuma simulação ativa.");
             }
 
             break;
@@ -217,22 +252,37 @@ do
 
                 if (respostaConfirma == "S")
                 {
-                    listaProdutos = listaProdutosSimulados;
-                    Console.WriteLine("O valores dos produtos vai ficar assim: ");
+                    if (listaProdutosSimulados.Count() == listaProdutos.Count() && listaProdutos != listaProdutosSimulados)
+                    {
 
-                    Console.WriteLine("Esses são os produtos disponiveis no estoque: " +
-                    "\n\n1-ID: " + listaProdutos[0].Id +
-                    "\nNome: " + listaProdutos[0].Nome +
-                    "\nPreco: " + listaProdutos[0].Preco +
-                    "\nQuantidade: " + listaProdutos[0].QuantidadeEstoque +
-                    "\n\n2-ID: " + listaProdutos[1].Id +
-                    "\nNome: " + listaProdutos[1].Nome +
-                    "\nPreco: " + listaProdutos[1].Preco +
-                    "\nQuantidade: " + listaProdutos[1].QuantidadeEstoque +
-                    "\n\n3-ID: " + listaProdutos[2].Id +
-                    "\nNome: " + listaProdutos[2].Nome +
-                    "\nPreco: " + listaProdutos[2].Preco +
-                    "\nQuantidade: " + listaProdutos[2].QuantidadeEstoque);
+                        listaProdutos[0].QuantidadeEstoque = listaProdutosSimulados[0].QuantidadeEstoque;
+                        listaProdutos[1].QuantidadeEstoque = listaProdutosSimulados[1].QuantidadeEstoque;
+                        listaProdutos[2].QuantidadeEstoque = listaProdutosSimulados[2].QuantidadeEstoque;
+
+                        Console.WriteLine("O valores dos produtos vai ficar assim: ");
+
+                        Console.WriteLine("Esses são os produtos disponiveis no estoque: " +
+                        "\n\n1-ID: " + listaProdutos[0].Id +
+                        "\nNome: " + listaProdutos[0].Nome +
+                        "\nPreco: " + listaProdutos[0].Preco +
+                        "\nQuantidade: " + listaProdutos[0].QuantidadeEstoque +
+                        "\n\n2-ID: " + listaProdutos[1].Id +
+                        "\nNome: " + listaProdutos[1].Nome +
+                        "\nPreco: " + listaProdutos[1].Preco +
+                        "\nQuantidade: " + listaProdutos[1].QuantidadeEstoque +
+                        "\n\n3-ID: " + listaProdutos[2].Id +
+                        "\nNome: " + listaProdutos[2].Nome +
+                        "\nPreco: " + listaProdutos[2].Preco +
+                        "\nQuantidade: " + listaProdutos[2].QuantidadeEstoque);
+
+                        listaProdutosSimulados.Clear();
+                        simulacaoIniciada = false;
+                        produtosSimulados = false;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Você não realizou uma movimentação, não houve alterações de quantidade.");
+                    }
                 }
                 else if (respostaConfirma == "N")
                 {
@@ -255,6 +305,7 @@ do
             if (simulacaoIniciada)
             {
                 listaProdutosSimulados.Clear();
+                produtosSimulados = false;
                 simulacaoIniciada = false;
                 Console.WriteLine("Simulação cancelada. As movimentações realizadas foram limpadas, se quiser realizar uma nova vá para a opção 2.");
             }
@@ -266,7 +317,7 @@ do
             break;
 
         default:
-            Console.WriteLine("Opção Inválida");
+            Console.WriteLine("Saindo do Programa.");
             break;
     }
 } while (opcoes != 0);
